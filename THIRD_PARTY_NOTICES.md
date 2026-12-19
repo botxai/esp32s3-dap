@@ -3,10 +3,11 @@
 ## Project license
 
 Project-owned original code and documentation are licensed under the
-**PolyForm Noncommercial License 1.0.0** (see `LICENSE`): non-commercial use is
-free, while commercial or profit-making use is not permitted without separate
-permission. This license applies only to copyrights held by this project and
-does not change the licenses of the third-party components below.
+**GNU General Public License v3.0 (GPL-3.0)**, version 3 (see `LICENSE`). This
+license applies to project-owned copyrights; third-party components remain
+under their own licenses. MIT and Apache-2.0 are generally compatible with
+GPL-3.0, and their notice requirements must still be satisfied when the
+combined work is distributed.
 
 ## Project-owned original work
 
@@ -22,8 +23,9 @@ Examples of project-owned original work include:
 `ports/esp32/mod_offline_flash.c` embeds the vendor flash algorithm
 `GD32F30x_HD.FLM` from the GigaDevice GD32F30x DFP (2.2.1) as `s_flm_blob`.
 This vendor-supplied flash algorithm is not project-owned code and is not
-covered by the project's PolyForm Noncommercial License. Check the license
-terms supplied with the GigaDevice DFP before using or redistributing it.
+covered by the project's GPL-3.0 license. Before using or redistributing it in
+a GPL-licensed project, check the license terms supplied with the GigaDevice
+DFP and confirm that they permit that distribution.
 
 ## Third-party components
 

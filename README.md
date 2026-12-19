@@ -12,7 +12,7 @@
 
 这是一个 **overlay 项目**，不是完整的 MicroPython fork。仓库只保存 ESP32-S3 DAP 的板级文件、探针代码、PC 工具和文档，并固定一个上游 MicroPython 基础提交；构建脚本会自动拉取该提交、初始化子模块、应用覆盖文件并构建固件。
 
-> 本项目是**非商业公益项目**：非商业用途可以免费使用，禁止商业盈利、转售和换壳售卖；详见[许可证与使用限制](#许可证与使用限制)。
+> 本项目采用 **GNU General Public License v3.0（GPL-3.0）**：允许免费使用、修改、分发和商业使用；分发修改版或衍生作品时必须继续按 GPL-3.0 开源并提供对应源码；详见[许可证与致谢](#许可证与致谢)。
 
 > 详细中文使用手册见 [DAP-MANUAL.md](DAP-MANUAL.md)，开发记录、实测数据和踩坑说明见 [DAP-HANDOFF.md](DAP-HANDOFF.md)。
 
@@ -201,12 +201,12 @@ usbmode.reboot()
 
 完整说明请见 [DAP-MANUAL.md](DAP-MANUAL.md)，开发历史和故障排查请见 [DAP-HANDOFF.md](DAP-HANDOFF.md)。
 
-## 许可证与使用限制
+## 许可证与致谢
 
-本项目是**非商业公益项目**。个人学习、研究、实验、教育、公益和其他非商业用途可以免费使用、修改和分发；**禁止任何商业盈利用途**，包括转售、收费分发、换壳/白标销售、集成到商业产品中销售，或提供付费商业服务等。商业用途需另行取得授权。
+本项目原创代码和文档采用 **GNU General Public License v3.0（GPL-3.0）**，完整条款见 [LICENSE](LICENSE)。这是 OSI 认可的开源许可证，允许免费使用、修改、分发和商业使用；但如果你分发修改版或衍生作品，必须继续按 GPL-3.0 开源并提供对应源码，不能闭源换壳分发。
 
-本项目拥有版权的原创代码和文档采用 **PolyForm Noncommercial License 1.0.0**，完整条款见 [LICENSE](LICENSE)。这是 **source-available（源码可见）非商业许可证，不是 OSI 开源许可证**，请不要将本项目描述为开源项目。
+如果发布固件二进制，请同时提供本仓库、固定 MicroPython 基础提交以及构建所需的第三方源码和许可证，以满足 GPL 的对应源码要求。
 
-第三方组件保留各自的许可证，见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 和 [LICENSES/](LICENSES)。`ports/esp32/dap/` 下的 CMSIS-DAP 核心来自 Espressif ESP32-DAPLink 和 ARM CMSIS-DAP（Apache-2.0）；MicroPython 和 TinyUSB 使用 MIT License；ESP-IDF 使用 Apache-2.0。本项目的非商业条款不能改变这些第三方许可证授予的权利；商业使用整个固件时，除遵守本项目许可外，还需要遵守第三方组件各自的许可证。
+第三方组件保留各自的许可证，见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 和 [LICENSES/](LICENSES)。`ports/esp32/dap/` 下的 CMSIS-DAP 核心来自 Espressif ESP32-DAPLink 和 ARM CMSIS-DAP（Apache-2.0）；MicroPython 和 TinyUSB 使用 MIT License；ESP-IDF 使用 Apache-2.0。这些第三方许可证的声明要求仍需遵守；MIT 与 Apache-2.0 通常与 GPL-3.0 兼容。
 
-离线烧录模块内嵌的 `GD32F30x_HD.FLM` 来自 GigaDevice DFP，属于厂商代码，不属于本项目原创；使用或再分发前请确认 GigaDevice 的许可条款。
+离线烧录模块内嵌的 `GD32F30x_HD.FLM` 来自 GigaDevice DFP，属于厂商代码，不属于本项目原创；在 GPL 项目中再分发它之前，需要确认 GigaDevice DFP 的许可条款是否允许。

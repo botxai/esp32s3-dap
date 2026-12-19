@@ -12,7 +12,7 @@ A MicroPython-based CMSIS-DAP debug probe for ESP32-S3, with:
 
 This is an **overlay project**, not a full MicroPython fork: the ESP32-S3 DAP board, probe, tools and documentation are kept here as an overlay on a pinned upstream MicroPython commit. The build script checks out that commit, initializes its submodules, applies the overlay, and builds the firmware.
 
-> This is a **non-commercial public-interest project**: free use for non-commercial purposes is allowed, while commercial/profit-making use, resale and white-labeling are not permitted. See [License, usage restrictions, and credits](#license-usage-restrictions-and-credits).
+> This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)**: free use, modification, distribution and commercial use are allowed, but modified or derivative distributions must remain open under GPL-3.0 and provide the corresponding source code. See [License and credits](#license-and-credits).
 
 > 中文完整说明见 [README.md](README.md)，详细中文使用手册见 [DAP-MANUAL.md](DAP-MANUAL.md)。
 
@@ -205,12 +205,12 @@ usbmode.reboot()
 
 See [DAP-MANUAL.md](DAP-MANUAL.md) for the complete Chinese manual and [DAP-HANDOFF.md](DAP-HANDOFF.md) for development history and troubleshooting details.
 
-## License, usage restrictions, and credits
+## License and credits
 
-This is a **non-commercial public-interest project**. Free use, modification and distribution are permitted for personal, educational, research, charitable and other non-commercial purposes; **commercial or profit-making use is not permitted**, including resale, paid distribution, white-labeling, selling a rebranded build, or bundling the project into a commercial product for sale. Commercial use requires separate permission.
+Project-owned original code and documentation are licensed under the **GNU General Public License v3.0 (GPL-3.0)**; see [LICENSE](LICENSE). This is an OSI-approved open-source license that permits free use, modification, distribution and commercial use, but modified or derivative distributions must continue to be licensed under GPL-3.0 and provide the corresponding source code; closed-source redistribution of modifications is not permitted.
 
-Project-owned original code and documentation are licensed under the **PolyForm Noncommercial License 1.0.0**; see [LICENSE](LICENSE). This is a **source-available non-commercial license, not an OSI open-source license**; please do not describe this project as open source.
+If you distribute firmware binaries, provide the complete corresponding source as required by GPL-3.0, including this repository, the pinned MicroPython base, and the third-party sources and licenses needed by the build.
 
-Third-party components remain under their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [LICENSES/](LICENSES). The CMSIS-DAP core under `ports/esp32/dap/` is derived from Espressif's ESP32-DAPLink and ARM's CMSIS-DAP (Apache-2.0); MicroPython and TinyUSB are MIT-licensed; ESP-IDF is Apache-2.0. This project's non-commercial terms do not alter the rights granted by those third-party licenses; commercial use of the combined firmware also requires compliance with those third-party licenses.
+Third-party components remain under their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [LICENSES/](LICENSES). The CMSIS-DAP core under `ports/esp32/dap/` is derived from Espressif's ESP32-DAPLink and ARM's CMSIS-DAP (Apache-2.0); MicroPython and TinyUSB are MIT-licensed; ESP-IDF is Apache-2.0. Their notice requirements still apply; MIT and Apache-2.0 are generally compatible with GPL-3.0.
 
-The offline-flash module also embeds the vendor flash algorithm `GD32F30x_HD.FLM` from the GigaDevice GD32F30x DFP; it is not project-owned and is subject to GigaDevice's DFP license terms.
+The offline-flash module embeds the vendor flash algorithm `GD32F30x_HD.FLM` from the GigaDevice GD32F30x DFP; it is not project-owned. Before redistributing it in a GPL project, verify that the GigaDevice DFP license permits that.
