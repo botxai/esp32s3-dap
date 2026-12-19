@@ -1,137 +1,139 @@
-# ESP32-S3 CMSIS-DAP Debug Probe
+# ESP32-S3 CMSIS-DAP 调试器
 
-A MicroPython-based CMSIS-DAP debug probe for ESP32-S3, with:
+[简体中文](README.md) | [English](README.en.md)
 
-- wired **USB Bulk v2 CMSIS-DAP**;
-- **WiFi CMSIS-DAP** over TCP;
-- a **target UART bridge** over USB CDC or TCP;
-- **offline target flashing** (FLM-on-RAM) and USB MSC;
-- a normal MicroPython REPL and NVS-backed runtime configuration.
+一个基于 MicroPython 的 ESP32-S3 CMSIS-DAP 调试探针，支持：
 
-This is an **overlay project**, not a full MicroPython fork: the ESP32-S3 DAP board, probe, tools and documentation are kept here as an overlay on a pinned upstream MicroPython commit. The build script checks out that commit, initializes its submodules, applies the overlay, and builds the firmware.
+- 有线 **USB Bulk v2 CMSIS-DAP**；
+- **WiFi CMSIS-DAP**（TCP 5555）；
+- **目标 UART 桥**（USB CDC 或 TCP 5556）；
+- **离线目标烧录**（FLM-on-RAM）和 USB MSC；
+- 正常的 MicroPython REPL 和 NVS 运行时配置。
 
-> 中文简介：本项目是一个独立的 ESP32-S3 CMSIS-DAP 探针开源项目。仓库不保存完整 MicroPython 源码，而是固定一个 MicroPython 上游提交，只保存 ESP32-S3 DAP 相关的板级文件、探针代码、工具和文档；构建脚本会自动拉取 MicroPython 并应用这些覆盖文件。详细中文使用手册见 [DAP-MANUAL.md](DAP-MANUAL.md)。
+这是一个 **overlay 项目**，不是完整的 MicroPython fork。仓库只保存 ESP32-S3 DAP 的板级文件、探针代码、PC 工具和文档，并固定一个上游 MicroPython 基础提交；构建脚本会自动拉取该提交、初始化子模块、应用覆盖文件并构建固件。
 
-## Features
+> 详细中文使用手册见 [DAP-MANUAL.md](DAP-MANUAL.md)，开发记录、实测数据和踩坑说明见 [DAP-HANDOFF.md](DAP-HANDOFF.md)。
 
-- CMSIS-DAP v2 (Bulk) over the ESP32-S3 USB OTG peripheral, with MS OS 2.0/WCID so Windows binds WinUSB without a driver.
-- Wireless CMSIS-DAP over TCP port 5555; use [pyocd_wifi.py](pyocd_wifi.py).
-- Target UART bridge: USB CDC or TCP port 5556 ([wifi_serial.py](wifi_serial.py)).
-- Wired and wireless DAP can run independently; USB mode controls the wired DAP, while `usbmode.wifi()` controls the wireless DAP.
-- Target flashing through pyOCD, OpenOCD or EIDE.
-- Offline flashing from `main.py`, including FLM-on-RAM support and optional target PLL.
-- USB MSC virtual drive (8 MB `usbmsc` FAT partition).
-- NVS-backed configuration (`usbmode.get()`, `usbmode.wifi()`, `usbmode.msc()`).
-- MicroPython `/main.py` template is generated automatically at first VFS initialization; `/boot.py` uses the stock MicroPython default.
+## 功能特性
 
-## Hardware
+- 通过 ESP32-S3 USB OTG 实现 CMSIS-DAP v2（Bulk），带 MS OS 2.0/WCID，Windows 下自动绑定 WinUSB，无需手动安装驱动。
+- 无线 CMSIS-DAP 通过 TCP 5555 提供，配合 [pyocd_wifi.py](pyocd_wifi.py) 使用。
+- 目标 UART 桥：USB CDC 或 TCP 5556，配合 [wifi_serial.py](wifi_serial.py) 使用。
+- 有线与无线 DAP 可独立运行：USB mode 控制有线 DAP，`usbmode.wifi()` 控制无线 DAP。
+- 支持 pyOCD、OpenOCD 和 EIDE 烧录/调试目标。
+- 支持从 `/main.py` 进行离线烧录，包含 FLM-on-RAM 和目标 PLL 加速选项。
+- USB MSC 虚拟磁盘（8 MB `usbmsc` FAT 分区）。
+- 使用 NVS 保存配置：`usbmode.get()`、`usbmode.wifi()`、`usbmode.msc()`。
+- `/main.py` 模板在 VFS 首次初始化时自动生成；`/boot.py` 使用 MicroPython 默认文件。
 
-Tested board: custom **ESP32-S3**, 16 MB flash, 8 MB octal PSRAM.
+## 硬件
 
-| ESP32-S3 GPIO | Function |
+测试板：自定义 **ESP32-S3**，16 MB Flash，8 MB Octal PSRAM。
+
+| ESP32-S3 GPIO | 功能 |
 |---|---|
-| GPIO10 | target SWCLK |
-| GPIO8 | target SWDIO |
-| GPIO6 | target nRESET (optional) |
-| GPIO4 | target UART TX |
-| GPIO5 | target UART RX |
+| GPIO10 | 目标 SWCLK |
+| GPIO8 | 目标 SWDIO |
+| GPIO6 | 目标 nRESET（可选） |
+| GPIO4 | 目标 UART TX |
+| GPIO5 | 目标 UART RX |
 | GPIO2 / GPIO1 | I2C0 SCL / SDA |
-| GPIO48 | onboard WS2812 status LED |
-| GPIO43 / GPIO44 | UART0 (FTDI) REPL |
+| GPIO48 | 板载 WS2812 状态 LED |
+| GPIO43 / GPIO44 | UART0（FTDI）REPL |
 
-Verified target: **GD32F303CCT6** (Cortex-M4, SWD, 8 MHz HXTAL). STM32F103 has code paths but is not hardware-verified.
+已验证目标：**GD32F303CCT6**（Cortex-M4，SWD，8 MHz HXTAL）。STM32F103 有代码路径，但尚未做硬件验证。
 
-## Repository layout
+## 仓库结构
 
-| Path | Purpose |
+| 路径 | 用途 |
 |---|---|
-| `ports/`, `shared/` | overlay source files copied over the pinned MicroPython tree |
-| `wifi_dap.py` | frozen WiFi CMSIS-DAP and TCP UART service |
-| `boot.py` | reference copy of the stock MicroPython boot.py |
-| `pyocd_wifi.py` | pyOCD Interface backend for the wireless DAP |
-| `pyocd_gd32_pll.py` | pyOCD user script for GD32F303 PLL speed-up |
-| `gd32f303_pll120.cfg` | OpenOCD target config for GD32F303 at 120 MHz / SWD 20 MHz |
-| `wifi_serial.py` | PC-side TCP console for the target UART |
-| `tools/hex2bin.py` | Intel HEX to flat binary converter |
-| `offline_flash_boot.py` | legacy single-file offline-flash template (reference) |
-| `dap_smoke.py`, `dap_vendor.py` | legacy HID-era tools; see limitations |
-| `scripts/bootstrap.sh` | fetch MicroPython, initialize submodules, apply overlay |
-| `scripts/build.sh` | bootstrap and build the firmware |
-| `micropython-base.txt` | pinned upstream MicroPython commit |
-| `DAP-MANUAL.md` | detailed user manual (Chinese) |
-| `DAP-HANDOFF.md` | development notes, measured results and pitfalls (Chinese) |
+| `ports/`、`shared/` | 覆盖到固定 MicroPython 源码树上的板级/探针文件 |
+| `wifi_dap.py` | 冻结进固件的 WiFi CMSIS-DAP 和 TCP UART 服务 |
+| `boot.py` | MicroPython 默认 `boot.py` 的参考副本 |
+| `pyocd_wifi.py` | 给 pyOCD 增加无线 DAP 的 Interface 后端 |
+| `pyocd_gd32_pll.py` | GD32F303 复位后拉高 PLL 的 pyOCD 用户脚本 |
+| `gd32f303_pll120.cfg` | OpenOCD 的 GD32F303 配置，支持 120 MHz / SWD 20 MHz |
+| `wifi_serial.py` | PC 端无线目标串口终端 |
+| `tools/hex2bin.py` | Intel HEX 转 flat binary |
+| `offline_flash_boot.py` | 旧的单文件离线烧录模板（参考） |
+| `dap_smoke.py`、`dap_vendor.py` | 旧 HID 时代工具，见“限制”说明 |
+| `scripts/bootstrap.sh` | 拉取 MicroPython、初始化子模块、应用 overlay |
+| `scripts/build.sh` | 自动 bootstrap 后构建固件 |
+| `micropython-base.txt` | 固定的 MicroPython 上游提交 |
+| `DAP-MANUAL.md` | 详细中文使用手册 |
+| `DAP-HANDOFF.md` | 开发记录、实测数据和踩坑说明 |
 
-The overlay deliberately does **not** include the local TinyUSB component override, submodule pointer changes or third-party source archives from the original development checkout. The build uses the upstream dependency pins from the pinned MicroPython base.
+本仓库有意 **不包含** 原开发环境中的 TinyUSB 本地 override、子模块指针改动和第三方源码压缩包；构建使用固定 MicroPython 基础提交自带的依赖版本。
 
-## Build
+## 构建
 
-Prerequisites:
+依赖：
 
-- Linux or WSL (recommended), git, make, Python 3
-- **ESP-IDF 5.5.6** activated in the shell
-- a C/C++ host toolchain as required by ESP-IDF
+- Linux 或 WSL（推荐），git、make、Python 3
+- 已激活的 **ESP-IDF 5.5.6**
+- ESP-IDF 需要的 C/C++ 主机工具链
 
 ```bash
 git clone <your-fork-url>/esp32s3-dap.git
 cd esp32s3-dap
 
-# Activate ESP-IDF 5.5.6 first, for example with your EIM activation script:
+# 先按你的 EIM/ESP-IDF 环境激活 5.5.6，例如：
 # source ~/.espressif/tools/activate_idf_v5.5.6.sh
 
 ./scripts/build.sh
 ```
 
-`build.sh` calls `bootstrap.sh`, checks out the MicroPython base commit from `micropython-base.txt` (`ea71abfc106cee861e35d1b910df593782f2d843`), initializes submodules, copies the overlay, and runs:
+`build.sh` 会调用 `bootstrap.sh`，按 `micropython-base.txt` 中的基础提交（`ea71abfc106cee861e35d1b910df593782f2d843`）检出 MicroPython、初始化子模块、复制 overlay，然后执行：
 
 ```text
 make -C .deps/micropython/ports/esp32 BOARD=ESP32_S3_DAP
 ```
 
-Outputs:
+产物：
 
 ```text
 .deps/micropython/ports/esp32/build-ESP32_S3_DAP/firmware.bin
 .deps/micropython/ports/esp32/build-ESP32_S3_DAP/micropython.bin
 ```
 
-Useful environment variables:
+可用环境变量：
 
-- `MPY_DIR`: use an existing dedicated MicroPython checkout instead of `.deps/micropython`;
-- `MPY_URL`: clone URL override;
-- `JOBS`: build parallelism.
+- `MPY_DIR`：使用已有的专用 MicroPython 检出目录，而不是 `.deps/micropython`；
+- `MPY_URL`：覆盖 MicroPython 的 clone 地址；
+- `JOBS`：并行构建数。
 
-`MPY_DIR` is treated as a disposable build tree: `bootstrap.sh` resets tracked files to the pinned base and applies the overlay. Do not point it at a working tree containing uncommitted changes.
+`MPY_DIR` 会被当作一次性的构建目录：`bootstrap.sh` 会把受版本控制的文件重置到固定基础提交，再应用 overlay。不要把它指向包含未提交修改的工作目录。
 
-The first bootstrap downloads MicroPython and its submodules and can take a while. The first build also needs network access, because the ESP-IDF component manager fetches the pinned TinyUSB fork from GitHub.
+第一次 bootstrap 会下载 MicroPython 和子模块，时间可能较长；第一次构建还需要网络访问，因为 ESP-IDF 组件管理器要从 GitHub 拉取固定版本的 TinyUSB fork。
 
-## Flash
+## 烧录
 
-Full image (bootloader + partition table + application):
+完整镜像（bootloader + 分区表 + 应用）：
 
 ```powershell
 esptool --chip esp32s3 --port <PORT> --baud 460800 write-flash 0x0 firmware.bin
 ```
 
-Full flashing overwrites NVS (including WiFi credentials, USB mode and serial number) and may require reconfiguration.
+完整烧录会覆盖 NVS（包括 WiFi 凭据、USB mode、USB 序列号），可能需要重新配置。
 
-Application-only update (preserves NVS and VFS):
+仅更新应用（保留 NVS 和 VFS）：
 
 ```powershell
 esptool --chip esp32s3 --port <PORT> --baud 460800 write-flash 0x10000 micropython.bin
 ```
 
-The application image must fit the existing `factory` app partition.
+应用镜像必须能放入现有的 `factory` app 分区。
 
-## First boot and configuration
+## 首次启动与配置
 
-- `/boot.py` is the stock MicroPython default file.
-- `/main.py` is generated only when VFS is first initialized. It contains DAP/UART startup and offline-flashing code.
-- There is no `/boot.json` and no JSON configuration.
-- `usbmode.get()` selects USB mode: `1` = TinyUSB (CDC + wired DAP), `0` = USB Serial/JTAG (no wired DAP).
-- `usbmode.wifi()` selects wireless DAP startup; default is `0` (off).
-- Target UART defaults to UART1 (TX=GPIO4, RX=GPIO5, 115200), selected by `SERIAL` in `main.py`.
+- `/boot.py` 是 MicroPython 默认文件。
+- `/main.py` 只在 VFS 首次初始化时生成，包含 DAP/UART 启动逻辑和离线烧录代码。
+- 没有 `/boot.json`，也没有 JSON 配置。
+- `usbmode.get()` 选择 USB mode：`1` 表示 TinyUSB（CDC + 有线 DAP），`0` 表示 USB Serial/JTAG（没有有线 DAP）。
+- `usbmode.wifi()` 选择是否启动无线 DAP，默认 `0`（关闭）。
+- 目标 UART 默认使用 UART1（TX=GPIO4，RX=GPIO5，115200），由 `/main.py` 中的 `SERIAL` 选择。
 
-Enable wireless DAP:
+启用无线 DAP：
 
 ```python
 import usbmode
@@ -139,24 +141,22 @@ usbmode.wifi(1)
 usbmode.reboot()
 ```
 
-Wireless credentials are stored in NVS with `wifi_dap.save_credentials(...)` and are never part of this repository.
+WiFi 凭据通过 `wifi_dap.save_credentials(...)` 保存在 NVS 中，不会进入本仓库。
 
-If you are upgrading from an older development firmware, remove old `/boot.py` and `/boot.json` from the board and upload the new `/main.py` template or reinitialize VFS. The old custom `boot.py` can otherwise start a second DAP service.
+如果从旧开发固件升级，删除板子上的旧 `/boot.py` 和 `/boot.json`，并上传新的 `/main.py` 模板或重新初始化 VFS。旧的定制 `boot.py` 可能会按旧逻辑启动第二个 DAP 服务。
 
-## Usage
+## 使用方法
 
-Wired DAP (USB):
+有线 DAP（USB）：
 
 ```powershell
 pyocd list
 pyocd cmd -t gd32f303cc -c "read32 0xE000ED00"
 ```
 
-In **EIDE**, select PyOCD or OpenOCD with the USB probe. For OpenOCD, the
-provided `gd32f303_pll120.cfg` can be used as the target configuration. EIDE
-cannot select the wireless DAP directly.
+在 **EIDE** 中选择 PyOCD 或 OpenOCD，使用 USB 探针即可；OpenOCD 可以使用本仓库的 `gd32f303_pll120.cfg`。EIDE 不能直接选择无线 DAP。
 
-Wireless DAP (after `usbmode.wifi(1)` and reboot):
+无线 DAP（先 `usbmode.wifi(1)` 并重启）：
 
 ```powershell
 python pyocd_wifi.py --host <board-ip> list
@@ -164,22 +164,20 @@ python pyocd_wifi.py --host <board-ip> cmd -t gd32f303cc `
     -u wifi-<board-ip>-5555 -c "read32 0xE000ED00"
 ```
 
-Target UART over WiFi:
+目标串口（WiFi）：
 
 ```powershell
 python wifi_serial.py --host <board-ip>
 ```
 
-Offline flashing: edit constants in `/main.py` (`AUTO_FLASH`, `FIRMWARE`, `TARGET`, `CHANNELS`, `FLASH_BASE`, `PLL`, ...). Set `AUTO_FLASH = True` to flash on each boot, or call:
+离线烧录：在 `/main.py` 中修改 `AUTO_FLASH`、`FIRMWARE`、`TARGET`、`CHANNELS`、`FLASH_BASE`、`PLL` 等常量。设置 `AUTO_FLASH = True` 后每次开机都会烧录；也可以在 REPL 中调用：
 
 ```python
 import main
 main.flash_all()
 ```
 
-from the REPL.
-
-MSC:
+MSC：
 
 ```python
 import usbmode
@@ -187,22 +185,22 @@ usbmode.msc(1)
 usbmode.reboot()
 ```
 
-## Limitations
+## 限制
 
-- Wireless DAP is a TCP/network service; it does **not** enumerate as a USB device and EIDE cannot select it directly.
-- OpenOCD has no direct support for the wireless TCP transport in this project; use wired USB with OpenOCD/EIDE.
-- Wireless TCP is unauthenticated and unencrypted; use it only on a trusted 2.4 GHz network.
-- Only one DAP host / offline-flash operation may access a target at the same time.
-- SWD only; JTAG debug and SWO trace are not implemented.
-- ESP32-S3 has four usable USB IN endpoints; the UART bridge can only be owned by USB CDC or WiFi TCP, not both.
-- Wireless DAP shares the MicroPython GIL; heavy Python tasks can cause pyOCD timeouts.
-- Offline flashing is verified on GD32F303CCT6; multi-channel and STM32F103 paths are not hardware-verified.
-- `dap_smoke.py` and `dap_vendor.py` are legacy HID-era tools and do not match the current Bulk v2 firmware.
+- 无线 DAP 是 TCP/网络服务，**不会**作为 USB 设备枚举；EIDE 不能直接选择它。
+- OpenOCD 没有接入本项目的无线 TCP 传输；需要使用 OpenOCD/EIDE 时请走有线 USB。
+- 无线 TCP 没有认证也没有加密，只在可信的 2.4 GHz 网络中使用。
+- 同一时间只能有一个调试主机或离线烧录任务访问目标。
+- 仅支持 SWD；没有实现 JTAG 调试和 SWO trace。
+- ESP32-S3 可用的 USB IN endpoint 只有 4 个；目标 UART 桥同一时间只能属于 USB CDC 或 WiFi TCP。
+- 无线 DAP 与 MicroPython 共享 GIL，较重的 Python 任务可能导致 pyOCD 超时。
+- 离线烧录只在 GD32F303CCT6 上验证；多通道和 STM32F103 路径尚未做硬件验证。
+- `dap_smoke.py` 和 `dap_vendor.py` 是旧 HID 时代工具，不适用于当前的 Bulk v2 固件。
 
-See [DAP-MANUAL.md](DAP-MANUAL.md) for the complete Chinese manual and [DAP-HANDOFF.md](DAP-HANDOFF.md) for development history and troubleshooting details.
+完整说明请见 [DAP-MANUAL.md](DAP-MANUAL.md)，开发历史和故障排查请见 [DAP-HANDOFF.md](DAP-HANDOFF.md)。
 
-## License and credits
+## 许可证与致谢
 
-Project code is under the MIT License; see [LICENSE](LICENSE).
+项目代码使用 MIT License，见 [LICENSE](LICENSE)。
 
-Third-party components and notices are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); license texts are under [LICENSES/](LICENSES). The CMSIS-DAP core under `ports/esp32/dap/` is derived from Espressif's ESP32-DAPLink and ARM's CMSIS-DAP (Apache-2.0). MicroPython itself is MIT-licensed; TinyUSB is MIT-licensed; ESP-IDF is Apache-2.0.
+第三方组件与声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)，许可证文本在 [LICENSES/](LICENSES) 目录中。`ports/esp32/dap/` 下的 CMSIS-DAP 核心来自 Espressif ESP32-DAPLink 和 ARM CMSIS-DAP（Apache-2.0）。MicroPython 使用 MIT License，TinyUSB 使用 MIT License，ESP-IDF 使用 Apache-2.0。
