@@ -208,3 +208,5 @@ usbmode.reboot()
 本项目拥有版权的原创代码和文档采用 **PolyForm Noncommercial License 1.0.0**，完整条款见 [LICENSE](LICENSE)。这是 **source-available（源码可见）非商业许可证，不是 OSI 开源许可证**，请不要将本项目描述为开源项目。
 
 第三方组件保留各自的许可证，见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 和 [LICENSES/](LICENSES)。`ports/esp32/dap/` 下的 CMSIS-DAP 核心来自 Espressif ESP32-DAPLink 和 ARM CMSIS-DAP（Apache-2.0）；MicroPython 和 TinyUSB 使用 MIT License；ESP-IDF 使用 Apache-2.0。本项目的非商业条款不能改变这些第三方许可证授予的权利；商业使用整个固件时，除遵守本项目许可外，还需要遵守第三方组件各自的许可证。
+
+离线烧录模块内嵌的 `GD32F30x_HD.FLM` 来自 GigaDevice DFP，属于厂商代码，不属于本项目原创；使用或再分发前请确认 GigaDevice 的许可条款。

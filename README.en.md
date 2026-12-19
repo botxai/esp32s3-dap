@@ -212,3 +212,5 @@ This is a **non-commercial public-interest project**. Free use, modification and
 Project-owned original code and documentation are licensed under the **PolyForm Noncommercial License 1.0.0**; see [LICENSE](LICENSE). This is a **source-available non-commercial license, not an OSI open-source license**; please do not describe this project as open source.
 
 Third-party components remain under their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [LICENSES/](LICENSES). The CMSIS-DAP core under `ports/esp32/dap/` is derived from Espressif's ESP32-DAPLink and ARM's CMSIS-DAP (Apache-2.0); MicroPython and TinyUSB are MIT-licensed; ESP-IDF is Apache-2.0. This project's non-commercial terms do not alter the rights granted by those third-party licenses; commercial use of the combined firmware also requires compliance with those third-party licenses.
+
+The offline-flash module also embeds the vendor flash algorithm `GD32F30x_HD.FLM` from the GigaDevice GD32F30x DFP; it is not project-owned and is subject to GigaDevice's DFP license terms.
