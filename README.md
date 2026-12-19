@@ -61,6 +61,7 @@
 | `dap_smoke.py`、`dap_vendor.py` | 旧 HID 时代工具，见“限制”说明 |
 | `scripts/bootstrap.sh` | 拉取 MicroPython、初始化子模块、应用 overlay |
 | `scripts/build.sh` | 自动 bootstrap 后构建固件 |
+| `scripts/apply-overlay.sh` | 把 overlay 同步到已有 MicroPython 构建树（不 reset） |
 | `micropython-base.txt` | 固定的 MicroPython 上游提交 |
 | `DAP-MANUAL.md` | 详细中文使用手册 |
 | `DAP-HANDOFF.md` | 开发记录、实测数据和踩坑说明 |
@@ -105,6 +106,30 @@ make -C .deps/micropython/ports/esp32 BOARD=ESP32_S3_DAP
 - `JOBS`：并行构建数。
 
 `MPY_DIR` 会被当作一次性的构建目录：`bootstrap.sh` 会把受版本控制的文件重置到固定基础提交，再应用 overlay。不要把它指向包含未提交修改的工作目录。
+
+### 使用已有的 MicroPython 构建树
+
+如果你已经有 `~/micropython` 和 ESP-IDF 环境，只想把本仓库的代码同步过去编译，不需要重新 clone：
+
+```bash
+# 在 esp32s3-dap 仓库根目录执行；默认目标是 $HOME/micropython
+./scripts/apply-overlay.sh
+
+# 也可以显式指定路径
+./scripts/apply-overlay.sh ~/micropython
+
+# 或者使用 MPY_DIR
+MPY_DIR=~/micropython ./scripts/apply-overlay.sh
+```
+
+脚本会覆盖目标树中的 `ports/`、`shared/` 和 `wifi_dap.py`，不会执行 `git checkout/reset`，也不会更新子模块；如果目标树不包含固定基础提交，脚本会给出警告。之后用现有 ESP-IDF 环境编译：
+
+```bash
+source ~/.espressif/tools/activate_idf_v5.5.6.sh
+make -C ~/micropython/ports/esp32 BOARD=ESP32_S3_DAP
+```
+
+也可以在仓库根目录执行 `make sync`（默认同步到 `~/micropython`）。
 
 第一次 bootstrap 会下载 MicroPython 和子模块，时间可能较长；第一次构建还需要网络访问，因为 ESP-IDF 组件管理器要从 GitHub 拉取固定版本的 TinyUSB fork。
 

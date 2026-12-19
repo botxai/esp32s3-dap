@@ -61,6 +61,7 @@ Verified target: **GD32F303CCT6** (Cortex-M4, SWD, 8 MHz HXTAL). STM32F103 has c
 | `dap_smoke.py`, `dap_vendor.py` | legacy HID-era tools; see limitations |
 | `scripts/bootstrap.sh` | fetch MicroPython, initialize submodules, apply overlay |
 | `scripts/build.sh` | bootstrap and build the firmware |
+| `scripts/apply-overlay.sh` | sync the overlay into an existing MicroPython build tree (no reset) |
 | `micropython-base.txt` | pinned upstream MicroPython commit |
 | `DAP-MANUAL.md` | detailed user manual (Chinese) |
 | `DAP-HANDOFF.md` | development notes, measured results and pitfalls (Chinese) |
@@ -105,6 +106,30 @@ Useful environment variables:
 - `JOBS`: build parallelism.
 
 `MPY_DIR` is treated as a disposable build tree: `bootstrap.sh` resets tracked files to the pinned base and applies the overlay. Do not point it at a working tree containing uncommitted changes.
+
+### Use an existing MicroPython build tree
+
+If you already have a `~/micropython` checkout and an ESP-IDF environment, you can sync the overlay into that tree without cloning again:
+
+```bash
+# run from the esp32s3-dap repository root; default target is $HOME/micropython
+./scripts/apply-overlay.sh
+
+# or pass an explicit path
+./scripts/apply-overlay.sh ~/micropython
+
+# or use MPY_DIR
+MPY_DIR=~/micropython ./scripts/apply-overlay.sh
+```
+
+The script overwrites `ports/`, `shared/` and `wifi_dap.py` in the target tree. It does not run `git checkout/reset` or update submodules, and warns if the pinned base commit is not in the target history. Then build with your existing ESP-IDF environment:
+
+```bash
+source ~/.espressif/tools/activate_idf_v5.5.6.sh
+make -C ~/micropython/ports/esp32 BOARD=ESP32_S3_DAP
+```
+
+You can also run `make sync` from the repository root (default target `~/micropython`).
 
 The first bootstrap downloads MicroPython and its submodules and can take a while. The first build also needs network access, because the ESP-IDF component manager fetches the pinned TinyUSB fork from GitHub.
 
