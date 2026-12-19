@@ -1,11 +1,37 @@
 # ESP32-S3 CMSIS-DAP 调试器 — 交接文档
 
-> 最后更新：2026-12-18
-> 仓库：本仓库（MicroPython overlay + 固定上游提交）
+> 最后更新：2026-12-19
+> 项目源码仓库：`~/esp32s3-dap`（GitHub: `botxai/esp32s3-dap`）
 > 目标板：自定义 `ESP32_S3_DAP`（ESP32-S3）
 > 用户说明书：[`DAP-MANUAL.md`](DAP-MANUAL.md)
 
 ---
+
+## 开发位置
+
+以后项目源码的修改都在独立仓库 `~/esp32s3-dap`（GitHub: `botxai/esp32s3-dap`）进行；`~/micropython` 只作为完整的 MicroPython 构建树。
+
+日常开发流程：
+
+1. 在 `~/esp32s3-dap` 修改 `ports/`、`shared/`、`wifi_dap.py` 等；
+2. 同步到现有构建树：
+
+   ```bash
+   cd ~/esp32s3-dap
+   ./scripts/apply-overlay.sh ~/micropython
+   ```
+
+3. 用现有 ESP-IDF 5.5.6 编译：
+
+   ```bash
+   source ~/.espressif/tools/activate_idf_v5.5.6.sh
+   make -C ~/micropython/ports/esp32 BOARD=ESP32_S3_DAP
+   ```
+
+4. 测试通过后，在 `~/esp32s3-dap` 提交并推送。
+
+注意：`apply-overlay.sh` 会覆盖目标树中的 `ports/`、`shared/` 和 `wifi_dap.py`，不会执行 `git checkout/reset`，也不会更新子模块。
+
 
 ## 0. 现状一句话
 
