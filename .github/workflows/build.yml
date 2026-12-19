@@ -1,0 +1,29 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:release-v5.5
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build firmware
+        run: ./scripts/build.sh
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp32s3-dap-firmware
+          path: |
+            .deps/micropython/ports/esp32/build-ESP32_S3_DAP/firmware.bin
+            .deps/micropython/ports/esp32/build-ESP32_S3_DAP/micropython.bin
