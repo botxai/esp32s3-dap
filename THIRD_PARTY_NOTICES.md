@@ -1,5 +1,15 @@
 # Third-party notices
 
+## Project license
+
+Project-owned original code and documentation are licensed under the
+**PolyForm Noncommercial License 1.0.0** (see `LICENSE`): non-commercial use is
+free, while commercial or profit-making use is not permitted without separate
+permission. This license applies only to copyrights held by this project and
+does not change the licenses of the third-party components below.
+
+## Third-party components
+
 This project builds on and redistributes modified copies of the following
 components. Their original license terms continue to apply to their files.
 
